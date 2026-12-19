@@ -160,7 +160,7 @@ struct LogsView: View {
                     }
                     .padding(14)
                 }
-                .onChange(of: store.logs.last?.id) { _, lastId in
+                .onChange(of: store.logs.last?.id) { lastId in
                     guard store.autoScrollToBottom, query.isEmpty, let lastId else { return }
                     withAnimation(.linear(duration: 0.15)) {
                         proxy.scrollTo(lastId, anchor: .bottom)
