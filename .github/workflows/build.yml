@@ -1,0 +1,375 @@
+name: Build Liquid Glass IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Project & Code
+        run: |
+          mkdir -p App
+
+          cat << 'EOF' > project.yml
+          name: VibeGlass
+          options:
+            bundleIdPrefix: com.vibecode
+          settings:
+            IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+          targets:
+            VibeGlass:
+              type: application
+              platform: iOS
+              sources:
+                - App
+                - App/Assets.xcassets
+              settings:
+                PRODUCT_BUNDLE_IDENTIFIER: com.vibecode.liquidglass
+                ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+                GENERATE_INFOPLIST_FILE: YES
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+                INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+                CODE_SIGN_IDENTITY: ""
+                CODE_SIGNING_REQUIRED: NO
+                CODE_SIGNING_ALLOWED: NO
+          EOF
+
+          cat << 'EOF' > App/VibeGlassApp.swift
+          import SwiftUI
+
+          @main
+          struct VibeGlassApp: App {
+              var body: some Scene {
+                  WindowGroup {
+                      ContentView()
+                          .preferredColorScheme(.dark)
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > App/ContentView.swift
+          import SwiftUI
+
+          struct ContentView: View {
+              @State private var animate = false
+              @State private var counter = 0
+
+              var body: some View {
+                  ZStack {
+                      Color(red: 0.03, green: 0.04, blue: 0.08)
+                          .ignoresSafeArea()
+
+                      Circle()
+                          .fill(
+                              LinearGradient(
+                                  colors: [.cyan, .blue, .purple],
+                                  startPoint: .topLeading,
+                                  endPoint: .bottomTrailing
+                              )
+                          )
+                          .frame(width: 280, height: 280)
+                          .blur(radius: 55)
+                          .offset(x: animate ? -70 : 60, y: animate ? -180 : -110)
+
+                      Circle()
+                          .fill(
+                              LinearGradient(
+                                  colors: [.pink, .purple, .indigo],
+                                  startPoint: .bottomLeading,
+                                  endPoint: .topTrailing
+                              )
+                          )
+                          .frame(width: 300, height: 300)
+                          .blur(radius: 65)
+                          .offset(x: animate ? 90 : -60, y: animate ? 170 : 120)
+
+                      Circle()
+                          .fill(Color.mint.opacity(0.6))
+                          .frame(width: 200, height: 200)
+                          .blur(radius: 50)
+                          .offset(x: animate ? -80 : 70, y: animate ? 40 : -30)
+
+                      VStack(spacing: 24) {
+                          HStack(spacing: 8) {
+                              Circle()
+                                  .fill(Color.mint)
+                                  .frame(width: 8, height: 8)
+                                  .shadow(color: .mint, radius: 6)
+                              Text("VIBE BUILD • ACTIVE")
+                                  .font(.caption.weight(.semibold))
+                                  .tracking(1.4)
+                                  .foregroundStyle(.white.opacity(0.9))
+                          }
+                          .padding(.horizontal, 16)
+                          .padding(.vertical, 8)
+                          .background(.ultraThinMaterial, in: Capsule())
+                          .overlay(
+                              Capsule()
+                                  .stroke(
+                                      LinearGradient(
+                                          colors: [.white.opacity(0.55), .white.opacity(0.08), .clear],
+                                          startPoint: .topLeading,
+                                          endPoint: .bottomTrailing
+                                      ),
+                                      lineWidth: 1
+                                  )
+                          )
+
+                          VStack(spacing: 16) {
+                              Image(systemName: "sparkles")
+                                  .font(.system(size: 40, weight: .light))
+                                  .foregroundStyle(
+                                      LinearGradient(
+                                          colors: [.white, .cyan.opacity(0.8)],
+                                          startPoint: .top,
+                                          endPoint: .bottom
+                                      )
+                                  )
+                                  .shadow(color: .cyan.opacity(0.5), radius: 12)
+
+                              Text("Liquid Glass")
+                                  .font(.system(size: 32, weight: .bold, design: .rounded))
+                                  .foregroundStyle(.white)
+
+                              Text("Собрано на лету через GitHub Actions без Xcode.")
+                                  .font(.subheadline)
+                                  .foregroundStyle(.white.opacity(0.7))
+                                  .multilineTextAlignment(.center)
+                                  .padding(.horizontal, 8)
+
+                              Divider()
+                                  .overlay(.white.opacity(0.15))
+                                  .padding(.vertical, 4)
+
+                              Text("\(counter)")
+                                  .font(.system(size: 48, weight: .thin, design: .rounded))
+                                  .monospacedDigit()
+                                  .foregroundStyle(.white)
+                                  .contentTransition(.numericText())
+                          }
+                          .padding(32)
+                          .frame(maxWidth: .infinity)
+                          .background(
+                              ZStack {
+                                  RoundedRectangle(cornerRadius: 34, style: .continuous)
+                                      .fill(.ultraThinMaterial)
+                                  RoundedRectangle(cornerRadius: 34, style: .continuous)
+                                      .fill(
+                                          LinearGradient(
+                                              colors: [.white.opacity(0.16), .clear, .white.opacity(0.04)],
+                                              startPoint: .topLeading,
+                                              endPoint: .bottomTrailing
+                                          )
+                                      )
+                              }
+                          )
+                          .overlay(
+                              RoundedRectangle(cornerRadius: 34, style: .continuous)
+                                  .stroke(
+                                      LinearGradient(
+                                          colors: [.white.opacity(0.65), .white.opacity(0.15), .cyan.opacity(0.25)],
+                                          startPoint: .topLeading,
+                                          endPoint: .bottomTrailing
+                                      ),
+                                      lineWidth: 1.2
+                                  )
+                          )
+                          .shadow(color: .black.opacity(0.35), radius: 28, x: 0, y: 18)
+
+                          Button {
+                              withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                                  counter += 1
+                              }
+                          } label: {
+                              HStack(spacing: 10) {
+                                  Image(systemName: "hand.tap.fill")
+                                  Text("Tap Glass")
+                                      .font(.headline.weight(.semibold))
+                              }
+                              .foregroundStyle(.white)
+                              .frame(maxWidth: .infinity)
+                              .padding(.vertical, 18)
+                              .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                              .overlay(
+                                  RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                      .stroke(
+                                          LinearGradient(
+                                              colors: [.white.opacity(0.7), .white.opacity(0.1)],
+                                              startPoint: .topLeading,
+                                              endPoint: .bottomTrailing
+                                          ),
+                                          lineWidth: 1
+                                      )
+                              )
+                          }
+                          .buttonStyle(.plain)
+                      }
+                      .padding(24)
+                  }
+                  .onAppear {
+                      withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) {
+                          animate = true
+                      }
+                  }
+              }
+          }
+          EOF
+
+      - name: Generate AppIcon
+        run: |
+          ICON_DIR="App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+
+          cat << 'EOF' > "$ICON_DIR/Contents.json"
+          {
+            "images": [
+              {
+                "filename": "Icon-1024.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          EOF
+
+          cat << 'EOF' > generate_icon.swift
+          import CoreGraphics
+          import Foundation
+          import ImageIO
+          import UniformTypeIdentifiers
+
+          let size = 1024
+          let colorSpace = CGColorSpaceCreateDeviceRGB()
+          guard let ctx = CGContext(
+              data: nil,
+              width: size,
+              height: size,
+              bitsPerComponent: 8,
+              bytesPerRow: 0,
+              space: colorSpace,
+              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+          ) else {
+              fatalError("Failed to create CGContext")
+          }
+
+          let rect = CGRect(x: 0, y: 0, width: size, height: size)
+
+          // Базовый тёмный градиент
+          let bgColors = [
+              CGColor(red: 0.04, green: 0.05, blue: 0.12, alpha: 1),
+              CGColor(red: 0.11, green: 0.18, blue: 0.42, alpha: 1),
+              CGColor(red: 0.36, green: 0.14, blue: 0.52, alpha: 1)
+          ] as CFArray
+          if let bgGrad = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0, 0.55, 1]) {
+              ctx.drawLinearGradient(
+                  bgGrad,
+                  start: CGPoint(x: 0, y: size),
+                  end: CGPoint(x: size, y: 0),
+                  options: []
+              )
+          }
+
+          // Неоновый блик циана
+          let cyanColors = [
+              CGColor(red: 0.15, green: 0.92, blue: 1.0, alpha: 0.65),
+              CGColor(red: 0.15, green: 0.92, blue: 1.0, alpha: 0)
+          ] as CFArray
+          if let cyanGrad = CGGradient(colorsSpace: colorSpace, colors: cyanColors, locations: [0, 1]) {
+              ctx.drawRadialGradient(
+                  cyanGrad,
+                  startCenter: CGPoint(x: 270, y: 740),
+                  startRadius: 20,
+                  endCenter: CGPoint(x: 270, y: 740),
+                  endRadius: 420,
+                  options: []
+              )
+          }
+
+          // Стеклянный центр
+          let glassRect = CGRect(x: 150, y: 150, width: 724, height: 724)
+          let glassPath = CGPath(roundedRect: glassRect, cornerWidth: 190, cornerHeight: 190, transform: nil)
+          ctx.addPath(glassPath)
+          ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.16))
+          ctx.fillPath()
+
+          ctx.addPath(glassPath)
+          ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.55))
+          ctx.setLineWidth(10)
+          ctx.strokePath()
+
+          // Верхний блик-капля
+          let highlightRect = CGRect(x: 230, y: 580, width: 564, height: 210)
+          let highlightPath = CGPath(roundedRect: highlightRect, cornerWidth: 105, cornerHeight: 105, transform: nil)
+          ctx.addPath(highlightPath)
+          ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.18))
+          ctx.fillPath()
+
+          // Центральный ромб/искра
+          ctx.saveGState()
+          ctx.translateBy(x: 512, y: 512)
+          ctx.rotate(by: .pi / 4)
+          let diamond = CGPath(roundedRect: CGRect(x: -145, y: -145, width: 290, height: 290), cornerWidth: 52, cornerHeight: 52, transform: nil)
+          ctx.addPath(diamond)
+          ctx.setFillColor(CGColor(red: 0.72, green: 0.98, blue: 1.0, alpha: 0.9))
+          ctx.fillPath()
+          ctx.restoreGState()
+
+          guard let image = ctx.makeImage() else {
+              fatalError("Failed to make CGImage")
+          }
+
+          let outURL = URL(fileURLWithPath: "App/Assets.xcassets/AppIcon.appiconset/Icon-1024.png")
+          guard let dest = CGImageDestinationCreateWithURL(outURL as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+              fatalError("Failed to create image destination")
+          }
+          CGImageDestinationAddImage(dest, image, nil)
+          guard CGImageDestinationFinalize(dest) else {
+              fatalError("Failed to write PNG")
+          }
+          EOF
+
+          swift generate_icon.swift
+          rm -f generate_icon.swift
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build .app (Unsigned)
+        run: |
+          xcodebuild \
+            -project VibeGlass.xcodeproj \
+            -scheme VibeGlass \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/VibeGlass.app Payload/
+          zip -r VibeGlass.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeGlass-IPA
+          path: VibeGlass.ipa
